@@ -1,0 +1,2 @@
+# Cube Lab project plan
+The user's 24-section brief is the acceptance target, with mathematical correctness and actual interaction first. Workstreams: exact cubie engine and notation; Three renderer and pointer interaction; curriculum LBL/CFOP/Roux; verified case database; timer; solver and challenge. Integration: React studio, single persistent renderer, script timeline, state persistence, algorithm search and analysis, settings, PWA. Gate: tests, static build, browser previews at requested sizes, deployment, report actual coverage and limitations (no untested claim).

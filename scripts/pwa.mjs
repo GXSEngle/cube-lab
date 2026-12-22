@@ -1,0 +1,7 @@
+import {readdir,writeFile,readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+const paths=[]
+async function scan(dir){for(const item of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+item.name;if(item.isDirectory())await scan(path);else if(!path.endsWith('/sw.js'))paths.push(path.replace(/^dist\//,''))}}
+await scan('dist')
+const version=createHash('sha256').update(await readFile('dist/index.html')).update(paths.join('|')).digest('hex').slice(0,12)
+await writeFile('dist/sw.js',`const CACHE='cube-lab-${version}';const ASSETS=${JSON.stringify(paths.map(p=>'./'+p))};self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(names=>Promise.all(names.filter(n=>n.startsWith('cube-lab-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).catch(()=>caches.match('./index.html')));return}event.respondWith(caches.match(event.request).then(c=>c||fetch(event.request).then(res=>{if(res.ok&&new URL(event.request.url).pathname.includes('/assets/'))caches.open(CACHE).then(c=>c.put(event.request,res.clone()));return res}).catch(()=>event.request.mode==='navigate'?caches.match('./index.html'):Response.error())))})`)
